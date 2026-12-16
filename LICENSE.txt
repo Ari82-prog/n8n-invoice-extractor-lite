@@ -1,0 +1,10 @@
+MIT LICENSE — LEDGERLENS LITE STARTER EDITION
+Copyright © 2026 Gussform
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this Lite Starter workflow and accompanying documentation files, to deal in the Lite Starter Edition without restriction, including without limitation the rights to use, copy, modify, and merge copies for personal or commercial workflows, subject to the following condition:
+
+The above copyright notice (© 2026 Gussform) and this permission notice shall be included in all copies or substantial portions of the Lite Starter files.
+
+THE WORKFLOW IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+© 2026 Gussform

@@ -1,0 +1,141 @@
+{
+  "name": "LedgerLens Lite — Single-Stage AI Invoice Extractor (Gussform)",
+  "nodes": [
+    {
+      "id": "2200a001-4b2c-4d3e-8f4a-100000000001",
+      "name": "Sticky Note: LedgerLens Lite — © 2026 Gussform",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -220
+      ],
+      "parameters": {
+        "content": "## LEDGERLENS LITE ($0 Starter Edition)\n**© 2026 Gussform**\n\nQuick-start webhook that extracts vendor, invoice number, dates, and total amount from raw invoice text using OpenAI.\n\n**Upgrade to LedgerLens Pro** for: Structured Output JSON Schema, automated line-item math auditing, anomaly detection, Google Sheets ledger sync, and 3-tier Slack routing. See `UPGRADE-TO-PRO.md` for 20% off.",
+        "height": 200,
+        "width": 620,
+        "color": 4
+      }
+    },
+    {
+      "id": "2200a001-4b2c-4d3e-8f4a-200000000001",
+      "name": "Webhook: Invoice Intake (Lite)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        80
+      ],
+      "webhookId": "gussform-ledgerlens-lite-intake",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gussform/invoice-intake-lite",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "2200a001-4b2c-4d3e-8f4a-200000000002",
+      "name": "AI Invoice Extractor (Lite)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        80
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Extract vendor_name, invoice_number, issue_date, currency, and total_amount as compact JSON from this invoice text:\n\n{{ $json.body.document_text || $json.document_text }}"
+      }
+    },
+    {
+      "id": "2200a001-4b2c-4d3e-8f4a-200000000003",
+      "name": "OpenAI Chat Model (Lite)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API (Gussform)"
+        }
+      },
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0
+        }
+      }
+    },
+    {
+      "id": "2200a001-4b2c-4d3e-8f4a-200000000004",
+      "name": "Respond: 200 Extracted JSON",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        540,
+        80
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'extracted_lite', result: $json.text || $json }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook: Invoice Intake (Lite)": {
+      "main": [
+        [
+          {
+            "node": "AI Invoice Extractor (Lite)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model (Lite)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Invoice Extractor (Lite)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Invoice Extractor (Lite)": {
+      "main": [
+        [
+          {
+            "node": "Respond: 200 Extracted JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "gussform-ledgerlens-lite-v1"
+  },
+  "versionId": "9f21c8a4-7b60-4d3e-9a12-4c88e01f2b99"
+}
